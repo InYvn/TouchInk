@@ -1,0 +1,60 @@
+--- a/touchink_plugin/__init__.py
++++ b/touchink_plugin/__init__.py
+@@ -222,16 +222,16 @@
+         screen = drawing_screen(layout)
+         if not screen:
+             if len(self.book)>1:
+-                if C.alert("平板尚未就绪",f"仍保留上次的 {len(self.book)} 页批注，可以一次保存所有页。",
++                if C.alert("屏幕尚未就绪",f"仍保留上次的 {len(self.book)} 页批注，可以一次保存所有页。",
+                            ("保存全部笔迹…","稍后"))==0:
+                     self.export(draft=True)
+             elif self.board.strokes:
+-                choice = C.alert("平板尚未就绪", "仍保有上次的批注，可单独保存笔迹。",
++                choice = C.alert("屏幕尚未就绪", "仍保有上次的批注，可单独保存笔迹。",
+                                  ("导出透明 PNG…","保存可编辑笔迹…","稍后"))
+                 if choice in (0,1):
+                     self.export(draft=choice==1)
+             else:
+-                C.alert("请先连接平板", "请开启桥接，确认已识别平板并完成屏幕布局切换。")
++                C.alert("请选择屏幕", "请检查显示器连接，按 ⌘2 重新选屏。")
+             return
+         if layout["mirrored"]:
+             if C.alert("在镜像桌面上批注？", "两屏会同时显示工具栏、笔迹和换页缩略图。点「穿透」可操作桌面。",
+@@ -257,7 +257,7 @@
+             self.passing = False
+             self.refresh()
+             if not self.present(layout):
+-                raise RuntimeError("未能在平板上定位工具栏，已收起批注。")
++                raise RuntimeError("未能在所选屏幕上定位工具栏，已收起批注。")
+             center = A.NSWorkspace.sharedWorkspace().notificationCenter()
+             center.addObserver_selector_name_object_(
+                 self, "spaceChanged:", A.NSWorkspaceActiveSpaceDidChangeNotification, None)
+@@ -577,5 +577,5 @@
+ 
+ def create(on_hide=None, log=None):
+     if not hasattr(SDK, "dp_layout"):
+-        raise RuntimeError("请先打开配套的 Mipad DP Touch 预览版。")
++        raise RuntimeError("找不到选屏组件，请重新安装。")
+     return MDPTouchInk.alloc().init().configure(log, on_hide)
+--- a/touchink_plugin/_draft.py
++++ b/touchink_plugin/_draft.py
+@@ -88,7 +88,7 @@
+             raise ValueError("白板纸张信息有误。")
+     elif (kind!="overlay" or count!=1 or type(identity) is not int or
+           abs(identity-expected[2]) > max(1,expected[2]//200)):
+-        raise ValueError("平板画面比例不同，请恢复保存时的方向和显示档位。")
++        raise ValueError("屏幕画面比例不同，请恢复保存时的方向和显示档位。")
+ 
+ 
+ def _decode(stream,surface):
+--- a/touchink_plugin/pages.py
++++ b/touchink_plugin/pages.py
+@@ -171,7 +171,7 @@
+             if index>=count:
+                 raise ValueError(Draft.INVALID)
+             if abs(ratio-surface[2])>max(1,surface[2]//200):
+-                raise ValueError("平板画面比例不同，请恢复保存时的方向和显示档位。")
++                raise ValueError("屏幕画面比例不同，请恢复保存时的方向和显示档位。")
+             return index
+         fd = os.open(path,os.O_RDONLY|os.O_NONBLOCK|os.O_NOFOLLOW)
+         try:
